@@ -1,0 +1,1059 @@
+﻿@{
+    ViewBag.Title = "Purchase Request";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var globalVariables = ViewBag.GlobalVariables as Models.UserSessionData;
+}
+
+
+<div id="erp-toast-container"></div>
+<div class="erppage-header">
+    <div class="erppage-header-left">
+        <div class="erppage-header-icon">
+            <i class="fa fa-shopping-cart"></i>
+        </div>
+        <div class="erppage-header-title">Purchase Request</div>
+    </div>
+    <div class="erppage-header-right">
+        <button type="button"
+                id="btn_Sendapproval"
+                style="display:none;" class="erppagebtn_sendapproval">
+            <i class="fa fa-share"></i>Send For Approval
+        </button>
+        <button class="erppagelist-btn erppagelist-btn-action tooltip-btn" data-tooltip="Print Report" onclick="PRReport()">
+            <i class="fa fa-print"></i>Print
+        </button>
+        
+
+        <button type="button"
+                id="btn_Approved"
+                 class="erppagebtn_approved">
+            Approved
+        </button>
+        <button type="button" class="erppage-header-back" onclick="handleBack('@Url.Action("Index", "PurchaseRequestList")', isReadOnly)">
+            <i class="fa-solid fa-arrow-left"></i>Back to list
+        </button>
+    </div>
+</div>
+<div id="PurchaseRequestForm">
+    <input type="hidden" class="form-control" id="TxtCode" name="CODE">
+    <div class="erppage-container">
+        <fieldset class="erppage-fieldset">
+            <div class="erppage-grid4">
+                <div class="erppage-divfield">
+                    <label class="erppage-label">Doc No</label>
+                    <input type="number" class="erppage-redinput" id="NumDocNo" placeholder="Enter Doc No" readonly>
+                </div>
+                <div class="erppage-divfield">
+                    <label class="erppage-label">Doc Date</label>
+                    <input type="date" class="erppage-redinput" id="DtDocDate">
+                </div>
+                <div class="erppage-divfield">
+                    <label class="erppage-label">Department</label>
+                    <select class="erppage-input erppage-required" id="ddlDepartment">
+                        <option value="">Select Department</option>
+                    </select>
+                </div>
+                <div class="erppage-divfield">
+                    <label class="erppage-label">Status</label>
+                    <select class="erppage-input erppage-required" id="ddlStatus">
+                        @* <option value="1">Open</option>
+                        <option value="2">Cancel</option>
+                        <option value="3">Close</option> *@
+                    </select>
+                </div>
+            </div>
+            <div class="erppage-grid4">
+                <div class="erppage-divfield">
+                    <label class="erppage-label">Place</label>
+                    <select class="erppage-input erppage-required" id="ddlPlace">
+                        <option value="">Select Place</option>
+                    </select>
+                </div>
+                <div class="erppage-divfield">
+                    <label class="erppage-label">Req. Date</label>
+                    <input type="date" class="erppage-redinput" id="DtRequiredDate">
+                </div>
+                <div class="erppage-divfield">
+                    <label class="erppage-label">Req. Instruc.</label>
+                    <input type="text" class="erppage-input" id="txtRequiredDate" maxlength="200">
+                </div>
+                <div class="erppage-divfield">
+                    <label class="erppage-label">Agst. Plan</label>
+                    <select class="erppage-input" id="ddlPlanComplain">
+                    </select>
+                </div>
+            </div>
+            <div class="erppage-grid4">
+                <div class="erppage-divfield">
+                    <label class="erppage-label">Requester</label>
+                    <select class="erppage-input erppage-required" id="ddlRequester">
+                    </select>
+                </div>
+                <div class="erppage-divfield">
+                    <label class="erppage-label">Remarks</label>
+                    <input class="erppage-input" id="txtRemarks" placeholder="Enter Remarks" />
+                </div>
+                <div class="erppage-internalaction erppage-col-span-2">
+                    <div class="dropdown erppagedropdown" id="btn-copyFromDiv">
+                        <button type="button" class="erppagedropdown-btn">
+                            <i class="fa fa-copy"></i>
+                            <span>Copy From</span>
+                        </button>
+                        <button type="button" class="erppagedropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fa fa-chevron-down"></i>
+                        </button>
+                        <ul class="dropdown-menu erppagedropdown-menu">
+                            <li>
+                                <a class="erppagedropdown-item" data-bs-toggle="modal" data-bs-target="#purchasequotationModal" onclick="LoadCopyForm()">
+                                    <i class="fa-solid fa-file-invoice"></i>
+                                    <span>Purchase Quotation</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                   @*  <button id="btn-closeprocess" type="button" class="erppage-btn erppage-btn-copy">
+                        <i class="fa fa-lock"></i>
+                        <span>Close Process</span>
+                    </button> *@
+                    <button id="btn-monthlyrequirement" type="button" class="erppage-btn erppage-btn-copy" onclick="LoadMonthlyRequirementData()">
+                        <i class="fa fa-calendar"></i><span>Monthly Requirement</span>
+                    </button>
+                </div>
+            </div>
+            <div class="approval-toolbar">
+                <div class="erppage-divfield" style="background-color: #66a644; padding: 3px 5px;border-radius: 6px;color: white !important;" id="div-ApproxTotalAmt">
+                    <label class="erppage-label" style="display: contents;color: white;">
+                        Approx Total Amount: ₹<span id="lbl-totalApproxAmount">0.00</span>
+                    </label>
+                </div>
+
+                <div class="erppage-internalaction" style="margin:0px;">
+                    <button id="btn-lastTenPurchaseOrder" type="button" class="erppage-btn erppage-btn-common-disabled">
+                        <i class="fa fa-calendar"></i><span>Last 10 Purchase Order</span>
+                    </button>
+                    <button id="btn-lastTenPurchases" type="button" class="erppage-btn erppage-btn-common-disabled">
+                        <i class="fa fa-calendar"></i><span>Last 10 Purchases</span>
+                    </button>
+                    <button id="btn-lastTenPurchaseRequest" type="button" class="erppage-btn erppage-btn-common-disabled">
+                        <i class="fa fa-calendar"></i><span>Last 10 Purchase Request</span>
+                    </button>
+                    <button id="btn-lastTenConsumption" type="button" class="erppage-btn erppage-btn-common">
+                        <i class="fa fa-calendar"></i><span>Last 10 Consumption</span>
+                    </button>
+                </div>
+            </div>
+           
+           
+            <fieldset class="erppagefieldset">
+                <legend class="erppagefieldset-legend">Item Detail</legend>
+                    <div class="excel-wrapper fixed-grid-wrapper">
+                    <table id="tblItemDetailsPR" class="excel-table fixed-grid-table resizable-table sortable-table">
+                        <colgroup>
+                            <col style="display:none;">
+                            <col style="width: 199px;">
+                            <col style="width: 111px;">
+                            <col style="width: 62px;">
+                            <col style="width: 85px;">
+                            <col style="width: 105px; display: none;" id="itemCol-approx-rate">
+                            <col style="width: 124px;">
+                            <col style="width: 132px;">
+                            <col style="width: 117px; display: none;" id="itemCol-OpenReqQty">
+                            <col style="width: 82px;">
+                            <col style="width: 108px;">
+                            <col style="width: 118px;">
+                            <col style="width: 187px;">
+                            <col style="width: 101px;">
+                            <col style="width: 107px;">
+                            <col style="width: 104px;">
+                            <col style="width: 81px;">
+                            <col style="width: 78px;">
+                            <col style="width: 112px;">
+                            <col style="width: 100px;" id="itemCol-avgConsumption">
+                            <col style="width: 122px;">
+                            <col style="width: 65px; display: none;" id="itemCol-status">
+                            <col style="display:none;">
+                            <col style="width:100px;">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th class="hidden-col" data-column="0">
+                                    Code <span class="sort-icon"></span>
+                                </th>
+                                <th data-column="1" class="freeze-item">
+                                    Item Name<span class="required">*</span> <span class="sort-icon"></span>
+                                </th>
+                                <th data-column="2">
+                                    Make <span class="sort-icon"></span>
+                                </th>
+                                <th data-column="3">
+                                    Unit <span class="sort-icon"></span>
+                                </th>
+                                <th data-column="4">
+                                    Tech Description <span class="sort-icon"></span>
+                                </th>
+                                <th data-column="5" id="item-approx-rate">
+                                    Approx Rate <span class="sort-icon"></span>
+                                </th>
+                                <th data-column="6">
+                                    Approval Status <span class="sort-icon"></span>
+                                </th>
+                                <th data-column="7">
+                                    Approval Remarks <span class="sort-icon"></span>
+                                </th>
+                                @* <th data-column="8">
+                                    Std Req <span class="sort-icon"></span>
+                                </th>
+                                <th data-column="9">
+                                    Current Stock <span class="sort-icon"></span>
+                                </th>
+                                <th data-column="10" id="item-avgConsumption">
+                                    Avg Consumption <span class="sort-icon"></span>
+                                </th>
+                                <th data-column="11">
+                                    Pending PO Qty <span class="sort-icon"></span>
+                                </th> *@
+                                <th data-column="12" id="item-OpenReqQty">
+                                    Open Req Qty <span class="sort-icon"></span>
+                                </th>
+                                <th data-column="13">
+                                    User Qty <span class="sort-icon"></span>
+                                </th>
+                                <th data-column="14">
+                                    Required Qty<span class="required">*</span> <span class="sort-icon"></span>
+                                </th>
+                                <th data-column="15">
+                                    Reason of Requirement<span class="required">*</span> <span class="sort-icon"></span>
+                                </th>
+                                <th data-column="16">
+                                    Place of Use<span class="required">*</span> <span class="sort-icon"></span>
+                                </th>
+                                <th data-column="17">
+                                    Priority Type<span class="required">*</span> <span class="sort-icon"></span>
+                                </th>
+                                <th data-column="18">
+                                    Scrap Type<span class="required">*</span> <span class="sort-icon"></span>
+                                </th>
+                                <th data-column="19">
+                                    Work Type<span class="required">*</span> <span class="sort-icon"></span>
+                                </th>
+                                <th data-column="20">
+                                    Remarks <span class="sort-icon"></span>
+                                </th>
+                                <th data-column="8">
+                                    Std Req <span class="sort-icon"></span>
+                                </th>
+                                <th data-column="9">
+                                    Current Stock <span class="sort-icon"></span>
+                                </th>
+                                <th data-column="10" id="item-avgConsumption">
+                                    Avg Consumption <span class="sort-icon"></span>
+                                </th>
+                                <th data-column="11">
+                                    Pending PO Qty <span class="sort-icon"></span>
+                                </th>
+                                <th data-column="21" id="item-status">
+                                    Status <span class="sort-icon"></span>
+                                </th>
+                                <th class="hidden-col" data-column="0">
+                                    Monthly <span class="sort-icon"></span>
+                                </th>
+                                <th class="action-col">
+                                    Action
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </fieldset>
+            <fieldset class="erppagefieldset">
+                <legend class="erppagefieldset-legend">Attachment</legend>
+                <div class="erppageattachmentsection">
+                    <div class="erppageattachmentsectionrow">
+                        <div class="erppageattachmentsectioncol">
+                            <div class="erppageattachmentsectionuploadcard">
+                                <h2 class="erppageattachmentsectiontitle">UPLOAD MULTIPLE FILES</h2>
+                                <div class="erppageattachmentsectiondropzone" id="dropZone">
+                                    <div class="erppageattachmentsectioncloud">
+                                        <i class="fa fa-cloud"></i>
+                                    </div>
+                                    <div class="erppageattachmentsectiondragtext">
+                                        Drag & Drop your files here
+                                    </div>
+                                    <div class="erppageattachmentsectionor">
+                                        OR
+                                    </div>
+                                    <button type="button" class="erppageattachmentsectionbrowsebtn" id="browseBtn">
+                                        Browse Files
+                                    </button>
+                                    <input type="file" id="fileInput" multiple hidden>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="erppageattachmentsectioncol">
+                            <div class="erppageattachmentsectionfilecard">
+                                <div class="erppageattachmentsectionheader">
+                                    Uploaded Files
+                                </div>
+                                <div class="erppageattachmentsectionfilelist"
+                                     id="fileList">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </fieldset>
+        </fieldset>
+        <div class="erppage-actions">
+            <button id="btnSaves" type="button" class="erppage-btn erppage-btn-save">
+                <i class="fa-solid fa-floppy-disk"></i>
+                <span>Save</span>
+            </button>
+        </div>
+    </div>
+</div>
+@* Modal Popup *@
+<div class="modal fade" id="purchasequotationModal" tabindex="-1" aria-labelledby="purchasequotationLabel" aria-hidden="true">
+    <div class="modal-dialog erppagesmodal medium-modal">
+        <div class="modal-content erppagesmodal-content">
+            <div class="erppagesmodal-header">
+                <div class="erppagesmodal-header-left">
+                    <div class="erppagesmodal-header-icon">
+                        <i class="fa fa-copy"></i>
+                    </div>
+                    <h5 class="erppagesmodal-title" id="purchasequotationLabel">
+                        Copy From
+                    </h5>
+                </div>
+                <button type="button" class="erppagesmodal-close" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+            <div class="erppagesmodal-body">
+                <div class="erppage-grid3">
+                    <div class="erppage-divfield">
+                        <select id="columnSelect" class="erppage-input">
+                            <option value="1" selected>V No</option>
+                            <option value="2">V Type</option>
+                            <option value="3">V Date</option>
+                            <option value="4">Item Code</option>
+                            <option value="5">Item Name</option>
+                        </select>
+                    </div>
+                    <div class="erppage-divfield">
+                        <div class="erppagelist-search-wrapper">
+                            <i class="fa fa-search"></i>
+                            <input type="text" id="searchBoxPR" placeholder="Search..." />
+                        </div>
+                    </div>
+                    <div class="erppage-divfield">
+                        <label class="erppage-label"></label>
+                        <div class="erppage-checkbox-wrap">
+                            <input type="checkbox" id="chkAppendPQModal" class="erppage-checkbox-input">
+                            <label class="erppage-checkbox-label">Append</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="excel-wrapper fixed-grid-wrapper">
+                    <table id="tblpurchasequotationmodal" class="excel-table fixed-grid-table resizable-table">
+                        <colgroup>
+                            <col style="width:50px;">
+                            <col style="width:100px;">
+                            <col style="width:120px;">
+                            <col style="width:120px;">
+                            <col style="width:130px;">
+                            <col style="width:220px;">
+                            <col style="width:150px;">
+                            <col style="width:250px;">
+                            <col style="width:80px;">
+                            <col style="width:100px;">
+                            <col style="width:120px;">
+                            <col style="width:100px;">
+                            <col style="width:100px;">
+                            <col style="display:none;">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th><input type="checkbox" id="selectAllPR" /></th>
+                                <th>Doc No</th>
+                                <th>Doc Type</th>
+                                <th>Doc Date</th>
+                                <th>Item Code</th>
+                                <th>Item Name</th>
+                                <th>Make</th>
+                                <th>Tech Desc</th>
+                                <th>Unit</th>
+                                <th>Quantity</th>
+                                <th>Make Code</th>
+                                <th>U Code</th>
+                                <th>Tax Code</th>
+                                <th style="display:none;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="erppagesmodal-action">
+                    <button type="button" class="erppagesmodal-btn" data-bs-dismiss="modal" onclick="getSelectedRows()">
+                        <i class="fa fa-copy"></i>Copy
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@* Last 10 Purchase Request Modal *@
+<div class="modal fade" id="lastTenPurchaseRequestModal" tabindex="-1" aria-labelledby="lastTenPurchaseRequestLabel" aria-hidden="true">
+    <div class="modal-dialog erppagesmodal medium-modal">
+        <div class="modal-content erppagesmodal-content">
+
+            <div class="erppagesmodal-header">
+                <div class="erppagesmodal-header-left">
+                    <div class="erppagesmodal-header-icon">
+                        <i class="fa fa-history"></i>
+                    </div>
+                    <h5 class="erppagesmodal-title" id="lastTenPurchaseRequestLabel">
+                        Purchase Request History
+                    </h5>
+                </div>
+
+                <button type="button" class="erppagesmodal-close" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+
+            <div class="erppagesmodal-body">
+
+                <div class="excel-wrapper fixed-grid-wrapper">
+                    <table id="tblLastTenPurchaseRequest"
+                           class="excel-table fixed-grid-table width-table resizable-table">
+
+                        <colgroup>
+                            <col style="width: 79px;">
+                            <col style="width: 181px;">
+                            <col style="width: 76px;">
+                            <col style="width: 75px;">
+                            <col style="width: 89px;">
+                            <col style="width: 69px;">
+                            <col style="width: 51px;">
+                            <col style="width: 63px;">
+                            <col style="width:200px;">
+                            <col style="width: 102px;">
+                            <col style="width: 153px;">
+                            <col style="width: 57px;">
+                        </colgroup>
+
+                        <thead>
+                            <tr>
+                                <th>Item Code</th>
+                                <th>Item Name</th>
+                                <th>V No</th>
+                                <th>Date</th>
+                                <th>Department</th>
+                                <th>Make</th>
+                                <th>Unit</th>
+                                <th>Qty</th>
+                                <th>Place Of Use</th>
+                                <th>Technical Desc</th>
+                                <th>Remarks</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@* Last 10 Consumption History Modal *@
+<div class="modal fade" id="lastTenConsumptionModal" tabindex="-1" aria-labelledby="lastTenConsumptionLabel" aria-hidden="true">
+    <div class="modal-dialog erppagesmodal medium-modal">
+        <div class="modal-content erppagesmodal-content">
+
+            <div class="erppagesmodal-header">
+                <div class="erppagesmodal-header-left">
+                    <div class="erppagesmodal-header-icon">
+                        <i class="fa fa-history"></i>
+                    </div>
+                    <h5 class="erppagesmodal-title" id="lastTenConsumptionLabel">
+                        Material Consumption History
+                    </h5>
+                </div>
+
+                <button type="button"
+                        class="erppagesmodal-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+
+            <div class="erppagesmodal-body">
+
+                <div class="excel-wrapper fixed-grid-wrapper">
+                    <table id="tblLastTenConsumption"
+                           class="excel-table fixed-grid-table width-table resizable-table">
+
+                        <colgroup>
+                            <col style="width:100px;">
+                            <col style="width:120px;">
+                            <col style="width:120px;">
+                            <col style="width:220px;">
+                            <col style="width:150px;">
+                            <col style="width:80px;">
+                            <col style="width:100px;">
+                            <col style="width:100px;">
+                            <col style="width:180px;">
+                            <col style="width:180px;">
+                            <col style="width:250px;">
+                            <col style="width:100px;">
+                        </colgroup>
+
+                        <thead>
+                            <tr>
+                                <th>Item Code</th>
+                                <th>V No</th>
+                                <th>Date</th>
+                                <th>Item Name</th>
+                                <th>Make</th>
+                                <th>Unit</th>
+                                <th>Qty</th>
+                                <th>Rate</th>
+                                <th>Department</th>
+                                <th>Machine</th>
+                                <th>Remarks</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@* Last 10 Purchase History Modal *@
+<div class="modal fade" id="lastTenPurchaseHistoryModal" tabindex="-1" aria-labelledby="lastTenPurchaseHistoryLabel" aria-hidden="true">
+    <div class="modal-dialog erppagesmodal medium-modal">
+        <div class="modal-content erppagesmodal-content">
+
+            <div class="erppagesmodal-header">
+                <div class="erppagesmodal-header-left">
+                    <div class="erppagesmodal-header-icon">
+                        <i class="fa fa-history"></i>
+                    </div>
+                    <h5 class="erppagesmodal-title" id="lastTenPurchaseHistoryLabel">
+                        Purchase History
+                    </h5>
+                </div>
+
+                <button type="button"
+                        class="erppagesmodal-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+
+            <div class="erppagesmodal-body">
+
+                <div class="excel-wrapper fixed-grid-wrapper">
+                    <table id="tblLastTenPurchaseHistory"
+                           class="excel-table fixed-grid-table width-table resizable-table">
+
+                        <colgroup>
+                            <col style="width: 76px;">
+                            <col style="width: 77px;">
+                            <col style="width: 77px;">
+                            <col style="width: 173px;">
+                            <col style="width: 183px;">
+                            <col style="width: 73px;">
+                            <col style="width: 51px;">
+                            <col style="width: 63px;">
+                            <col style="width: 70px;">
+                            <col style="width: 74px;">
+                            <col style="width: 66px;">
+                            <col style="width: 69px;">
+                            <col style="width: 65px;">
+                            <col style="width: 64px;">
+                            <col style="width: 58px;">
+                            <col style="width: 65px;">
+                            <col style="width: 73px;">
+                            <col style="width: 61px;">
+                        </colgroup>
+
+                        <thead>
+                            <tr>
+                                <th>Item Code</th>
+                                <th>V No</th>
+                                <th>Date</th>
+                                <th>Supplier</th>
+                                <th>Item Name</th>
+                                <th>Make</th>
+                                <th>Unit</th>
+                                <th>Qty</th>
+                                <th>Rate</th>
+                                <th>Oth Amt</th>
+                                <th>CGST %</th>
+                                <th>SGST %</th>
+                                <th>IGST %</th>
+                                <th>Pack %</th>
+                                <th>Disc %</th>
+                                <th>LD Rate</th>
+                                <th>Remarks</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@* Last 10 Order History Modal *@
+<div class="modal fade" id="lastTenOrderHistoryModal" tabindex="-1" aria-labelledby="lastTenOrderHistoryLabel" aria-hidden="true">
+    <div class="modal-dialog erppagesmodal medium-modal">
+        <div class="modal-content erppagesmodal-content">
+
+            <div class="erppagesmodal-header">
+                <div class="erppagesmodal-header-left">
+                    <div class="erppagesmodal-header-icon">
+                        <i class="fa fa-history"></i>
+                    </div>
+                    <h5 class="erppagesmodal-title" id="lastTenOrderHistoryLabel">
+                        Purchase Order History
+                    </h5>
+                </div>
+
+                <button type="button"
+                        class="erppagesmodal-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+
+            <div class="erppagesmodal-body">
+
+                <div class="excel-wrapper fixed-grid-wrapper">
+                    <table id="tblLastTenOrderHistory"
+                           class="excel-table fixed-grid-table width-table resizable-table">
+
+                        <colgroup>
+                            <col style="width: 79px;">
+                            <col style="width: 79px;">
+                            <col style="width: 82px;">
+                            <col style="width: 173px;">
+                            <col style="width: 182px;">
+                            <col style="width: 70px;">
+                            <col style="width: 51px;">
+                            <col style="width: 64px;">
+                            <col style="width: 68px;">
+                            <col style="width: 66px;">
+                            <col style="width: 71px;">
+                            <col style="width: 70px;">
+                            <col style="width: 63px;">
+                            <col style="width: 71px;">
+                            <col style="width: 62px;">
+                            <col style="width: 77px;">
+                            <col style="width: 70px;">
+                            <col style="width: 69px;">
+                        </colgroup>
+
+                        <thead>
+                            <tr>
+                                <th>Item Code</th>
+                                <th>V No</th>
+                                <th>Date</th>
+                                <th>Supplier</th>
+                                <th>Item Name</th>
+                                <th>Make</th>
+                                <th>Unit</th>
+                                <th>Qty</th>
+                                <th>Rate</th>
+                                <th>Oth Amt</th>
+                                <th>CGST %</th>
+                                <th>SGST %</th>
+                                <th>IGST %</th>
+                                <th>Pack %</th>
+                                <th>Disc %</th>
+                                <th>LD Rate</th>
+                                <th>Remarks</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@* Purchase Quotation History Modal *@
+<div class="modal fade" id="purchaseQuotationHistoryModal" tabindex="-1" aria-labelledby="purchaseQuotationHistoryLabel" aria-hidden="true">
+    <div class="modal-dialog erppagesmodal medium-modal">
+        <div class="modal-content erppagesmodal-content">
+
+            <div class="erppagesmodal-header">
+                <div class="erppagesmodal-header-left">
+                    <div class="erppagesmodal-header-icon">
+                        <i class="fa fa-file-text-o"></i>
+                    </div>
+                    <h5 class="erppagesmodal-title" id="purchaseQuotationHistoryLabel">
+                        Purchase Quotation History
+                    </h5>
+                </div>
+
+                <button type="button"
+                        class="erppagesmodal-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+
+            <div class="erppagesmodal-body">
+
+                <div class="excel-wrapper fixed-grid-wrapper">
+                    <table id="tblPurchaseQuotationHistory"
+                           class="excel-table fixed-grid-table resizable-table">
+
+                        <colgroup>
+                            <col style="width:100px;">   @* Item Code *@
+                            <col style="width:100px;">   @* V No *@
+                            <col style="width:120px;">   @* Date *@
+                            <col style="width:220px;">   @* Supplier *@
+                            <col style="width:220px;">   @* Item Name *@
+                            <col style="width:150px;">   @* Make *@
+                            <col style="width:100px;">   @* Unit *@
+                            <col style="width:100px;">   @* Group No *@
+                            <col style="width:100px;">   @* Qty *@
+                            <col style="width:100px;">   @* Rate *@
+                            <col style="width:100px;">   @* Freight *@
+                            <col style="width:100px;">   @* CGST *@
+                            <col style="width:100px;">   @* SGST *@
+                            <col style="width:100px;">   @* IGST *@
+                            <col style="width:100px;">   @* Pack *@
+                            <col style="width:100px;">   @* Disc *@
+                            <col style="width:120px;">   @* Oth Exps *@
+                            <col style="width:120px;">   @* LD Rate *@
+                            <col style="width:250px;">   @* Remarks *@
+                            <col style="width:100px;">   @* Status *@
+                        </colgroup>
+
+                        <thead>
+                            <tr>
+                                <th>Item Code</th>
+                                <th>V No</th>
+                                <th>Date</th>
+                                <th>Supplier</th>
+                                <th>Item Name</th>
+                                <th>Make</th>
+                                <th>Unit</th>
+                                <th>Group No</th>
+                                <th>Qty</th>
+                                <th>Rate</th>
+                                <th>Freight</th>
+                                <th>CGST %</th>
+                                <th>SGST %</th>
+                                <th>IGST %</th>
+                                <th>Pack %</th>
+                                <th>Disc %</th>
+                                <th>Oth Exps</th>
+                                <th>LD Rate</th>
+                                <th>Remarks</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@* Image Preview Modal *@
+<div class="modal fade" id="imagePreviewModal" tabindex="-1"
+     aria-hidden="true">
+
+    <div class="modal-dialog erppagesmodal small-modal">
+
+        <div class="modal-content erppagesmodal-content">
+
+            <div class="erppagesmodal-header">
+
+                <div class="erppagesmodal-header-left">
+
+                    <div class="erppagesmodal-header-icon">
+                        <i class="fa fa-image"></i>
+                    </div>
+
+                    <h5 class="erppagesmodal-title">
+                        Attachment Preview
+                    </h5>
+
+                </div>
+
+                <button type="button"
+                        class="erppagesmodal-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+
+                    <i class="fa fa-times"></i>
+
+                </button>
+
+            </div>
+
+            <div class="erppagesmodal-body text-center">
+
+                <img id="previewImage"
+                     src=""
+                     style="
+            width:100%;
+            height:75vh;
+            object-fit:contain;
+            display:none;" />
+
+                <iframe id="previewPdf"
+                        style="
+                width:100%;
+                height:75vh;
+                border:none;
+                display:none;">
+                </iframe>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    window.userLevel = "@ViewBag.UserLevel";
+    window.compCode = "@ViewBag.CompCode";
+        window.globalVariables = {
+        compCode: "@globalVariables?.PubCompCode",
+        yearCode: "@globalVariables?.PubFYearCode",
+        branchCode: "@globalVariables?.PubBranchCode",
+        companyName: "@globalVariables?.CompanyName",
+        add1: "@globalVariables?.Address1",
+        add2: "@globalVariables?.Address2",
+
+    };
+    window.database = {
+         db: "@ViewBag.DatabaseName"
+    }
+</script>
+
+<script src="~/js/erpjs/purchase/transaction/purchaserequest/purchaserequest.js"></script>
+
+ <script>
+    const fileInput = document.getElementById('fileInput');
+    const browseBtn = document.getElementById('browseBtn');
+    const dropZone = document.getElementById('dropZone');
+    const fileList = document.getElementById('fileList');
+    
+
+    browseBtn.addEventListener('click', () => {
+        fileInput.click();
+    });
+
+    fileInput.addEventListener('change', function () {
+        renderFiles(this.files);
+    });
+
+    dropZone.addEventListener('dragover', e => {
+        e.preventDefault();
+    });
+
+    dropZone.addEventListener('drop', e => {
+        e.preventDefault();
+        renderFiles(e.dataTransfer.files);
+    });
+
+    function renderFiles(files) {
+
+        Array.from(files).forEach(file => {
+
+            collectFile(file);
+            const fileItem = document.createElement('div');
+            fileItem.className =
+                'erppageattachmentsectionfileitem';
+
+            fileItem.innerHTML = `
+                <div class="erppageattachmentsectionicon ${getFileColorClass(file.name)}">
+                    ${getFileType(file.name)}
+                </div>
+
+                <div class="erppageattachmentsectioncontent">
+
+                    <div class="erppageattachmentsectionfilename">
+                        ${file.name}
+                    </div>
+
+                    <div class="erppageattachmentsectionprogress">
+                        <div class="erppageattachmentsectionprogressbar"></div>
+                    </div>
+
+                </div>
+
+                <div class="erppageattachmentsectionactions">
+
+                    <button class="erppageattachmentsectionview">
+                        View
+                    </button>
+
+                    <button class="erppageattachmentsectiondelete">
+                        Delete
+                    </button>
+
+                </div>
+            `;
+            fileItem.setAttribute('data-file-index', uploadedFiles.length - 1);
+            fileList.appendChild(fileItem);
+
+            const progressBar =
+                fileItem.querySelector(
+                    '.erppageattachmentsectionprogressbar'
+                );
+
+            let progress = 0;
+
+            const interval = setInterval(() => {
+
+                progress += 5;
+
+                progressBar.style.width =
+                    progress + '%';
+
+                if (progress >= 100) {
+                    clearInterval(interval);
+                }
+
+            }, 10);
+
+            fileItem.querySelector('.erppageattachmentsectionview').addEventListener('click', () => {
+
+                const fileUrl = URL.createObjectURL(file);
+
+                
+                $('#previewImage').hide();
+                $('#previewPdf').hide();
+
+                if (file.type.startsWith('image/')) {
+
+                    $('#previewImage')
+                        .attr('src', fileUrl)
+                        .show();
+                }
+                else if (file.type === 'application/pdf') {
+
+                    $('#previewPdf')
+                        .attr('src', fileUrl)
+                        .show();
+                }
+                else {
+
+                    window.open(fileUrl, '_blank');
+                    return;
+                }
+
+                const modal = new bootstrap.Modal(
+                    document.getElementById('imagePreviewModal')
+                );
+
+                modal.show();
+            });
+
+            // reset input here too (extra safety)
+            if (fileInput) {
+                fileInput.value = "";
+            }
+        });
+    }
+
+    function getFileType(fileName) {
+        return fileName.split('.').pop().toUpperCase();
+    }
+
+    function getFileColorClass(fileName) {
+
+        const ext = fileName.split('.').pop().toLowerCase();
+
+        switch (ext) {
+
+            case 'pdf':
+                return 'erppageattachmentsectionpdf';
+
+            case 'png':
+            case 'jpg':
+            case 'jpeg':
+            case 'gif':
+            case 'svg':
+            case 'webp':
+                return 'erppageattachmentsectionimage';
+
+            case 'doc':
+            case 'docx':
+                return 'erppageattachmentsectionword';
+
+            case 'xls':
+            case 'xlsx':
+            case 'csv':
+                return 'erppageattachmentsectionexcel';
+
+            case 'ppt':
+            case 'pptx':
+                return 'erppageattachmentsectionppt';
+
+            case 'txt':
+                return 'erppageattachmentsectiontxt';
+
+            case 'zip':
+            case 'rar':
+            case '7z':
+                return 'erppageattachmentsectionzip';
+
+            default:
+                return 'erppageattachmentsectiondefault';
+        }
+    }
+</script> 
+
+       

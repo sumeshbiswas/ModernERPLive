@@ -1,0 +1,1364 @@
+﻿@{
+    ViewBag.Title = "Incomming QC RM";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<style>
+    .col-color-1 {
+        background-color: #e8f7e4;
+    }
+
+    .col-color-2 {
+        background-color: #f0f0f0;
+    }
+
+    .readonly-cell {
+        display: none !important;
+    }
+
+    input[readonly] {
+        background-color: #CCC !important;
+        cursor: not-allowed;
+    }
+</style>
+<div id="erp-toast-container"></div>
+<div class="erppage-header">
+    <div class="erppage-header-left">
+        <div class="erppage-header-icon">
+            <i class="fa fa-clipboard-check"></i>
+        </div>
+        <div class="erppage-header-title">Incomming QC RM</div>
+    </div>
+    <div class="erppage-header-right">
+        <button type="button" class="erppage-btn erppage-btn-danger" data-bs-toggle="modal" data-bs-target="#pendingQCModal" id="btn_PendingQC">
+            <i class="fa fa-hourglass-half"></i>
+            <span>Pending QC</span>
+        </button>
+        <button type="button" class="erppage-header-back" onclick="location.href='@Url.Action("Index", "IncommingQCRMList")'">
+            <i class="fa-solid fa-arrow-left"></i>Back to list
+        </button>
+    </div>
+</div>
+<div id="PreIncommingQCRMForm">
+    <input type="hidden" class="form-control" id="TxtCode" name="CODE">
+    <div class="erppage-container">
+        <fieldset class="erppage-fieldset">
+            <div class="erppage-grid4">
+                <div class="erppage-divfield">
+                    <label class="erppage-label">Doc Type</label>
+                    <select class="erppage-input" id="ddlDocType">
+                        <option value="">Select Doc Type</option>
+                    </select>
+                </div>
+                <div class="erppage-divfield">
+                    <label class="erppage-label">Document No</label>
+                    <input type="number" class="erppage-input" id="NumDocNo" placeholder="Enter Doc No">
+                </div>
+                <div class="erppage-divfield">
+                    <label class="erppage-label">Doc Date</label>
+                    <input type="date" class="erppage-input" id="DtDate">
+                </div>
+            </div>
+            <div class="erppage-grid4">
+                <div class="erppage-divfield erppage-col-span-2">
+                    <label class="erppage-label">MRN No</label>
+                    <select class="erppage-input" id="ddlGateNo">
+                        <option value="0">Select MRN No</option>
+                    </select>
+                </div>
+                <div class="erppage-divfield erppage-datefield">
+                    <label class="erppage-label">MRN Date</label>
+                    <input type="date" class="erppage-input erppage-dateinput" id="MRNDate">
+                    @* <div class="erppage-datebox">
+                        <label class="erppage-checkbox-inside">
+                            <input type="checkbox" id="chkBillDate">
+                        </label>
+                    </div> *@
+                </div>
+            </div>
+            <div class="erppage-grid4">
+                <div class="erppage-divfield">
+                    <label class="erppage-label">Party Name</label>
+                    <input type="text" class="erppage-input" id="TxtPartyName" placeholder="Enter Party Name">
+                </div>
+                <div class="erppage-divfield">
+                    <label class="erppage-label">Bill No</label>
+                    <input type="text" class="erppage-input" id="NumBillNo" placeholder="Enter Bill No" />
+                </div>
+                <div class="erppage-divfield erppage-datefield">
+                    <label class="erppage-label">Bill Date</label>
+                    <input type="date" class="erppage-input erppage-dateinput" id="DtBillDate">
+                    @* <div class="erppage-datebox">
+                        <label class="erppage-checkbox-inside">
+                            <input type="checkbox" id="chkBillDate">
+                        </label>
+                    </div> *@
+                </div>
+                <div class="erppage-divfield">
+                    <label class="erppage-label">Truck No</label>
+                    <input type="text" class="erppage-input" id="TxtTruckNo" placeholder="Enter Truck No" />
+                </div>
+            </div>
+            <div class="erppage-grid4">
+                <div class="erppage-divfield">
+                    <label class="erppage-label">Container No</label>
+                    <input type="text" class="erppage-input" id="TxtContainerNo" placeholder="Enter Container No" />
+                </div>
+                <div class="erppage-divfield">
+                    <label class="erppage-label">Bales</label>
+                    <input type="text" class="erppage-input" id="TxtBales" placeholder="Enter Bales" />
+                </div>
+                <div class="erppage-divfield">
+                    <label class="erppage-label">Inv. Quantity</label>
+                    <input type="text" class="erppage-input" id="TxtInvoiceQty" placeholder="Enter Invoice Qty" />
+                </div>
+                <div class="erppage-divfield">
+                    <label class="erppage-label">Received Qty</label>
+                    <input type="text" class="erppage-input" id="TxtRecordedQty" placeholder="Enter Received Qty" />
+                </div>
+            </div>
+            <div class="erppage-grid4">
+                <div class="erppage-divfield">
+                    <label class="erppage-label">Shortage /Excess</label>
+                    <input type="text" class="erppage-input" id="TxtShortage" placeholder="Enter Shortage" />
+                </div>
+                <div class="erppage-divfield">
+                    <label class="erppage-label">QC Incharge</label>
+                    <select class="erppage-input" id="ddlQCIncharge">
+                        <option value="">Select QC Incharge</option>
+                    </select>
+                </div>
+                <div class="erppage-divfield erppage-col-span-2">
+                    <label class="erppage-label">Chemist</label>
+                    <select class="erppage-input" id="ddlChem">
+                        <option value="">Select Chemist</option>
+                    </select>
+                </div>
+            </div>
+            <div class="erppage-grid4" style="display:none;">
+                <div class="erppage-divfield erppage-col-span-2">
+                    <label class="erppage-label">Transport</label>
+                    <input type="text" class="erppage-input" id="TxtTransport" placeholder="Enter Transport">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group" style="display:none;">
+                        <label for="TxtInvoiceQty">Invoice Qty</label>
+                        <input type="text" class="form-control" id="TxtInvoiceQty" placeholder="Enter Invoice Qty">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group" style="display:none;">
+                        <label for="TxtRecordedQty">Recorded Qty</label>
+                        <input type="text" class="form-control" id="TxtRecordedQty" placeholder="Enter Recorded Qty">
+                    </div>
+                </div>
+            </div>
+            <div class="erppage-grid4">
+                <div class="erppage-divfield erppage-col-span-2" style="display:none;">
+                    <label class="erppage-label">Purch Type</label>
+                    <input type="text" class="erppage-input" id="TxtPurType" placeholder="Enter PurType" />
+                </div>
+                <div class="erppage-divfield erppage-col-span-2">
+                    <label class="erppage-label">Remarks</label>
+                    <input type="text" class="erppage-input" id="TxtRemarks1" placeholder="Enter Remarks" />
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group" style="display:none;">
+                        <label for="TxtWastage">Wastage</label>
+                        <input type="text" class="form-control" id="TxtWastage" placeholder="Enter Wastage" />
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group position-relative" style="display:none;">
+                        <label for="DtGateDate">Gate Date</label>
+                        <div class="calender-check">
+                            <input type="date" class="form-control" id="DtGateDate" style="padding-left: 30px;">
+                            <input type="checkbox" id="chkGateDate" class="checkbox-inside">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <fieldset class="erppage-fieldset">
+                <div class="erppage-section-header">MRN Details</div>
+                <div class="erppagesrow">
+                    <div class="erppagescol-6">
+                        <div class="erppage-grid1">
+                            <div class="erppage-divfield erppage-col-span-2">
+                                <label class="erppage-label">Item Name</label>
+                                <select class="erppage-input" id="ddlItemName">
+                                    <option value="">Select Item Name</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="lastUpdatedInfo" style="display:none;margin-bottom:8px;padding:8px 12px;background:#e8f7e4;border:1px solid #28a745; border-radius:4px;font-weight:600;">
+                        </div>
+                        <div class="erppagelist-container" style="margin:0px;">
+                            <div class="erppagetabledynamic-wrapper">
+                                <table id="itemTable" class="erppagetabledynamic-table">
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="erppagescol-6">
+                        <div class="erppage-grid1">
+                            <div class="erppage-divfield">
+                                <label class="erppage-label">Deduc Amt</label>
+                                <input type="number" class="erppage-input" id="NumDeductAmount" placeholder="Enter Deduction Amount" />
+                            </div>
+                            <div class="erppage-divfield">
+                                <label class="erppage-label">Narration</label>
+                                <input type="text" class="erppage-input" id="TxtNarration" placeholder="Enter Narration" />
+                            </div>
+                            <div class="erppage-divfield">
+                                <label class="erppage-label">Remarks1</label>
+                                <input type="text" class="erppage-input" id="TxtRemarks" placeholder="Enter Remarks" />
+                            </div>
+                            <div class="erppage-actions" style="margin:0;padding:4px 0;">
+
+                                <button type="button" class="erppage-btn erppage-btn-common" id="btn_calculate">
+                                    <span>Calculate</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- Pending QC Modal -->
+            <div class="modal fade" id="pendingQCModal" tabindex="-1" aria-labelledby="pendingQCLabel" aria-hidden="true">
+                <div class="modal-dialog modal-xl">
+                    <div class="modal-content erppagesmodal-content">
+                        <div class="erppagesmodal-header">
+                            <div class="erppagesmodal-header-left">
+                                <div class="erppagesmodal-header-icon">
+                                    <i class="fa fa-clipboard-check"></i>
+                                </div>
+                                <h5 class="erppagesmodal-title" id="pendingQCLabel">
+                                    Pending Gate Data for Pre QC
+                                </h5>
+                            </div>
+                            <button type="button" class="erppagesmodal-close" data-bs-dismiss="modal" aria-label="Close">
+                                <i class="fa fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="erppagelist-container">
+                            <div class="excel-wrapper fixed-grid-wrapper">
+                                <table id="tblpendingQC" class="excel-table fixed-grid-table resizable-table">
+                                    <colgroup>
+                                        <col style="display:none;" />
+                                        <col style="width:120px;" />
+                                        <col style="width:120px;" />
+                                        <col style="width:250px;" />
+                                        <col style="width:150px;" />
+                                        <col style="width:120px;" />
+                                    </colgroup>
+                                    <thead>
+                                        <tr>
+                                            <th class="hidden-col">Select</th>
+                                            <th>Gate No</th>
+                                            <th>Gate Date</th>
+                                            <th>Party Name</th>
+                                            <th>Vehicle No</th>
+                                            <th class="action-col">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+            <div class="erppagelist-container">
+                <div class="excel-wrapper fixed-grid-wrapper">
+                    <table id="tblPreIncomming" class="excel-table fixed-grid-table resizable-table">
+                        <colgroup id="tblPreIncommingColGroup">
+                        </colgroup>
+                        <thead>
+                            <tr id="tblPreIncommingHeader" class="table-head"></tr>
+                        </thead>
+                        <tbody id="tblPreIncommingBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </fieldset>
+
+        <div class="erppage-actions">
+            <button id="btn-save" type="submit" class="erppage-btn erppage-btn-save">
+                <i class="fa-solid fa-floppy-disk"></i>
+                <span>Save</span>
+            </button>
+        </div>
+    </div>
+    @* Modal Popup *@
+    <div class="modal fade" id="qcParameterModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog erppagesmodal medium-modal">
+            <div class="modal-content erppagesmodal-content">
+                <div class="erppagesmodal-header">
+                    <div class="erppagesmodal-header-left">
+                        <div class="erppagesmodal-header-icon">
+                            <i class="fa fa-flask"></i>
+                        </div>
+                        <h5 class="erppagesmodal-title" id="qcModalTitle">
+                            QC Parameter Details
+                        </h5>
+                    </div>
+                    <button type="button" class="erppagesmodal-close" data-bs-dismiss="modal">
+                        <i class="fa fa-times"></i>
+                    </button>
+                </div>
+                <div class="erppagesmodal-body">
+                    <div class="erppagelist-container">
+                        <div class="excel-wrapper fixed-grid-wrapper">
+                            <table id="tblQCParameter" class="excel-table fixed-grid-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width:250px;">Parameter</th>
+                                        <th style="width:120px;">Unit</th>
+                                        <th style="width:120px;">Level</th>
+                                        <th style="width:150px;">Result</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><input type="text" class="form-control"></td>
+                                        <td><input type="text" class="form-control"></td>
+                                        <td><input type="text" class="form-control"></td>
+                                        <td><input type="text" class="form-control"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="erppage-actions">
+                        <button type="button" id="btnUpdateQCParameter" class="erppage-btn erppage-btn-save">
+                            <i class="fa fa-save"></i><span>Update</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+         $(document).ready(function () {
+            //added By Sumesh
+             let selectedItemCode = '';
+             let selectedItemName = '';
+
+             $(document).on('click', '.btnQCParameter', function () {
+
+                const row = $(this).closest('tr');
+
+                selectedItemCode = row.find('td:eq(0)').text().trim();
+                selectedItemName = row.find('td:eq(1)').text().trim();
+
+                $('#qcModalTitle').text(
+                selectedItemName + ' (' + selectedItemCode + ')'
+                );
+
+                $('#qcParameterModal').modal('show');
+             });
+
+            $('#btnUpdateQCParameter').on('click', function () {
+
+        const rows = $('#itemTable tbody tr');
+
+        if (rows.length === 0) {
+            toastr.warning("No item data found.");
+            return;
+        }
+
+        let dataToSend;
+        let itemsToAdd = [];
+
+        rows.each(function () {
+
+            const itemCode = $(this).find('td:eq(0)').text().trim();
+            const itemName = $(this).find('td:eq(1)').text().trim();
+
+            itemsToAdd.push({
+                itemCode: itemCode,
+                itemName: itemName
+            });
+
+        });
+
+        console.log('Items:', itemsToAdd);
+
+        if (vNo) {
+
+            // Existing Document
+            AddColumnsOnly(itemsToAdd);
+
+            ShowLastUpdatedTime(selectedItemCode, selectedItemName);
+
+
+            $('#qcParameterModal').modal('hide');
+
+            toastr.success('Parameter Updated Successfully');
+
+        }
+        else {
+
+            dataToSend = JSON.stringify(itemsToAdd);
+
+            $.ajax({
+                url: '/IncommingQCRM/GetItemDetails',
+                type: 'POST',
+                contentType: 'application/json',
+                data: dataToSend,
+                success: function (response) {
+
+                    console.log('Response:', response);
+
+                    GetalldataClickonFill(response, itemsToAdd);
+
+                    ShowLastUpdatedTime(selectedItemCode, selectedItemName);
+
+                    $('#qcParameterModal').modal('hide');
+
+                    toastr.success('Parameter Updated Successfully');
+                },
+                error: function (xhr) {
+
+                    console.error('Error:', xhr.responseText);
+
+                    toastr.error('Error while updating.');
+                }
+            });
+        }
+    });
+
+            function ShowLastUpdatedTime() {
+
+        const now = new Date();
+
+        const formattedDateTime =
+            now.toLocaleDateString('en-GB') +
+            ' ' +
+            now.toLocaleTimeString('en-GB');
+
+            $('#lastUpdatedInfo')
+            .html(`
+                <i class="fa fa-clock-o"></i>
+                ${selectedItemName} (${selectedItemCode})
+                Updated On : ${formattedDateTime}
+            `)
+            .show();
+            }
+
+            //  $('#btnUpdateQCParameter').on('click', function () {
+            //     let parameterData = [];
+            //     $('#tblQCParameter tbody tr').each(function () {
+            //     parameterData.push({
+            //         ItemCode: selectedItemCode,
+            //         ItemName: selectedItemName,
+
+            //         Parameter: $(this).find('td:eq(0) input').val(),
+            //         Unit: $(this).find('td:eq(1) input').val(),
+            //         Level: $(this).find('td:eq(2) input').val(),
+            //         Result: $(this).find('td:eq(3) input').val()
+
+            //   });
+
+            // });
+
+            // $('#qcParameterModal').modal('hide');
+            //     toastr.success('Parameter Updated Successfully');
+            // });
+
+           ddlDocType();
+           ddlQCIncharge();
+           ddlCheme();
+           ddlItemName();
+           let Headerdata = [];
+           let Itemdata = [];
+           let ddlGateNoInitialized = false;
+           const today = new Date().toISOString().split('T')[0];
+           document.getElementById('DtDate').value = today;
+              function getQueryParam(param) {
+                 const urlParams = new URLSearchParams(window.location.search);
+                 return urlParams.get(param);
+              }
+              // Read values from query string
+              const vType = getQueryParam('vType');
+              const vNo = getQueryParam('vNo');
+               if (vNo) {
+                 $.ajax({
+                     url: '/IncommingQCRM/GetAllDatadetails',
+                     type: 'POST',
+                     contentType: 'application/json',
+                     data: JSON.stringify({ vNo: vNo, vType: vType }),
+                     success: function (response) {
+                         const $attachmentTbody = $('#tblAttachmentPRE tbody');
+                           GetallDataPreIncommingQCRM(response);
+                     },
+                     error: function (xhr) {
+                             toastr.error('Error: ' + xhr.responseText);
+                     }
+                 });
+             }
+
+            $('#ddlDocType').on('change', function () {
+                const selectedValue = $(this).val();
+                const selectedText = $(this).find("option:selected").text();
+                $('#NumDocNo').prop('readonly', true);
+
+                if (selectedValue !== "") {
+                    sendDocType(selectedValue, selectedText);
+                } else {
+                    $('#NumDocNo').val('');
+                }
+            });
+            $('#ddlGateNo').on('change', function () {
+               var selectedNo = $(this).val(); // Gets the selected value
+               const selectedText = $(this).find('option:selected').text();
+               console.log('mrn date', selectedText)
+               const parts = selectedText.split('|');
+               if (parts.length > 1) {
+                   const dateStr = parts[1].trim();
+                   const [day, month, year] = dateStr.split('/');
+                   const formattedDate = `${year}-${month}-${day}`;
+                   $('#MRNDate').val(formattedDate);
+               }
+
+               if (selectedNo !== "0" && selectedNo !== "") {
+                   $.ajax({
+                       url: '/IncommingQCRM/GetGatDetailsList',
+                       type: 'POST',
+                       data: {
+                           StrVNo: selectedNo,
+                           StrV_type: selectedText
+                       },
+                       success: function (response) {
+                         if (!response.success) {
+                          toastr.warning(response.message, "Warning");
+                            return;
+                          }
+                           GetalldatafetchGatonchange(response); // Passes response to a function
+                       },
+                       error: function (xhr) {
+                           console.error("Error:", xhr.responseText);
+                       }
+                   });
+               }
+           });
+
+        $('#ddlItemName').on('change', function () {
+        var selectedNo = $(this).val();
+        var selectedText = $(this).find('option:selected').text();
+
+        if (selectedNo) {
+
+            $('#itemTable tbody').append(
+                '<tr class="text-left">' +
+                    '<td>' + selectedNo + '</td>' +
+                    '<td>' + selectedText + '</td>' +
+                    '<td>' +
+
+                        '<button type="button" ' +
+                                'class="act-btn add btnQCParameter" ' +
+                                'title="Add Parameter">' +
+                            '<i class="fa fa-plus"></i>' +
+                        '</button>' +
+
+                        '<button type="button" ' +
+                                'class="act-btn view btnQCView" ' +
+                                'title="View">' +
+                            '<i class="fa fa-eye"></i>' +
+                        '</button>' +
+
+                        '<button type="button" ' +
+                                'class="act-btn delete" ' +
+                                'title="Delete" ' +
+                                'onclick="$(this).closest(\'tr\').remove();">' +
+                            '<i class="fa fa-trash"></i>' +
+                        '</button>' +
+
+                    '</td>' +
+                '</tr>'
+            );
+        }
+
+        $(this).val('');
+    });
+
+         // $('#btn_fill').on('click', function () {
+         //    const rows = $('#itemTable tbody tr');
+         //    if (rows.length === 0) {
+         //        alert("No item data found.");
+         //        return;
+         //    }
+
+         //    let dataToSend;
+         //    let itemsToAdd = []; // define here so it's accessible
+
+         //    rows.each(function () {
+         //        const itemCode = $(this).find('td:first').text().trim();
+         //        const itemName = $(this).find('td:eq(1)').text().trim();
+         //        itemsToAdd.push({ itemCode: itemCode, itemName: itemName });
+         //    });
+         //    console.log('total column',itemsToAdd)
+
+         //    if (vNo) {
+         //        // Add columns only if vNo exists
+         //        AddColumnsOnly(itemsToAdd);
+         //    } else {
+         //        // Prepare JSON to send
+         //        dataToSend = JSON.stringify(itemsToAdd);
+         //    }
+         //    if (!vNo) {
+         //         $.ajax({
+         //            url: '/IncommingQCRM/GetItemDetails',
+         //            type: 'POST',
+         //            contentType: 'application/json',
+         //            data: dataToSend,
+         //            success: function (response) {
+         //                GetalldataClickonFill(response, itemsToAdd);
+         //            },
+         //            error: function (xhr) {
+         //                console.error('Error:', xhr.responseText);
+         //            }
+         //        });
+         //     }
+         // });
+
+
+
+    function AddColumnsOnly(itemsToAdd) {
+        const theadRow = $('#tblPreIncomming thead tr');
+        const tbodyRows = $('#tblPreIncomming tbody tr');
+        itemsToAdd.forEach(item => {
+            // Avoid adding duplicate columns
+            if ($('#' + item.itemCode).length === 0) {
+                // Add new <th> to header
+                theadRow.append(`<th id="${item.itemCode}">${item.itemName}</th>`);
+
+                // Add new <td> to each existing row
+                tbodyRows.each(function () {
+                    const bgColor = '#d4edda'; // background color
+                    $(this).append(`
+                        <td style="background-color: ${bgColor};">
+                            <input type="text"
+                                   class="form-control"
+                                   name="Item_${item.itemCode}"
+                                   style="background-color: ${bgColor};" />
+                        </td>
+                    `);
+                });
+            }
+        });
+     }
+         function GetalldataClickonFill(response, dataToSend) {
+             const tbody = $('#tblPreIncomming tbody');
+             tbody.empty();
+              console.log('response', response)
+              console.log('dataToSend', dataToSend)
+              debugger
+             let itemList = [];
+
+             if (Array.isArray(dataToSend)) {
+                 itemList = dataToSend;
+             } else if (dataToSend.itemCodes) {
+                 itemList = dataToSend.itemCodes.map(code => ({
+                     itemCode: code,
+                     itemName: code
+                 }));
+             } else if (dataToSend.itemCode) {
+                 itemList = [{
+                     itemCode: dataToSend.itemCode,
+                     itemName: dataToSend.itemName || dataToSend.itemCode
+                 }];
+             }
+
+
+
+
+             const hasItems = itemList.length > 0;
+             // --- Header HTML ---
+             let theadHTML = `
+                 <tr>
+                     <th class="hidden-col">Code</th>
+                     <th>Qcid</th>
+                     <th>Qcpid</th>
+                     <th>Parameter</th>
+                     <th>Unit</th>
+                     <th>Level</th>
+                     <th>Allow Amount</th>
+                     <th>Deduction Amount</th>
+                     <th>Deduction Narration</th>`;
+
+             if (hasItems) {
+                 itemList.forEach(item => {
+                     theadHTML += `<th id="${item.itemCode}">${item.itemName}</th>`;
+                 });
+             }
+
+             theadHTML += `</tr>`;
+
+             $('#tblPreIncomming thead').html(theadHTML);
+
+             // if (Array.isArray(response) && response.length > 0) {
+             if (Array.isArray(response.data) && response.data.length > 0) {
+                 const colorPalette = ['#d4edda', '#fff9c4', '#f28b82', '#f8bbd0', '#ce93d8', '#81d4fa','#ffcc80'];
+                 const qcCodeColorMap = {};
+                 let qcColorIndex = 0;
+
+                 response.data.forEach((item, index) => {
+                     const qcCode = item.qC_CODE;
+
+                     if (!qcCodeColorMap.hasOwnProperty(qcCode)) {
+                         qcCodeColorMap[qcCode] = colorPalette[qcColorIndex % colorPalette.length];
+                         qcColorIndex++;
+                     }
+                     const dynamicTDColor = qcCodeColorMap[qcCode];
+
+                     let newRow = `
+                         <tr>
+                             <td style="display:none;">${item.qC_CODE || ''}</td>
+                             <td>${item.qC_CODE || ''}</td>
+                             <td>${item.qcP_CODE || ''}</td>
+                             <td>${item.parameter || ''}</td>
+                             <td>${item.unit || ''}</td>
+                             <td>${item.qcP_STD || ''}</td>
+                             <td><input type="text" class="form-control" name="AllowAmt" /></td>
+                             <td><input type="text" class="form-control" name="DeductAmt" /></td>
+                             <td><input type="text" class="form-control" name="DeductNarr" /></td>`;
+
+                     if (hasItems) {
+                         itemList.forEach(it => {
+                             // Editable if first row or matching item code
+                             const isFirstRow = index === 0;
+                             const isEditable = isFirstRow || (item.item_Code === it.itemCode);
+                             const bgColor = dynamicTDColor;
+
+                             newRow += `
+                                 <td style="background-color: ${bgColor};">
+                                     <input type="text"
+                                            class="form-control"
+                                            name="Item_${it.itemCode}"
+                                            ${!isEditable ? 'readonly' : ''}
+                                            style="background-color: ${bgColor};" />
+                                 </td>`;
+                         });
+                     }
+
+                     newRow += `</tr>`;
+                     tbody.append(newRow);
+                 });
+
+             } else {
+                 const colspan = 9 + (hasItems ? itemList.length : 0);
+                 tbody.append(`<tr><td colspan="${colspan}" class="text-center">No data found</td></tr>`);
+             }
+         }
+
+         $('#btn-save').on('click', function () {
+             debugger
+             function parseDecimal(val) {
+                 val = val.trim();
+                 return val === "" ? null : parseFloat(val);
+             }
+             function parseIntOrNull(val) {
+                 val = val.trim();
+                 return val === "" ? null : parseInt(val);
+             }
+             // Step 1: Collect Form Data
+             let formData = {
+                 docType: $('#ddlDocType').val(),
+                 docNo: $('#NumDocNo').val(),
+                 date: $('#DtDate').val(),
+                 gateNo: $('#ddlGateNo option:selected').text(),
+                 qcIncharge: $('#ddlQCIncharge').val(),
+                 chem: $('#ddlChem').val(),
+                 partyName: $('#TxtPartyName').val(),
+                 transport: $('#TxtTransport').val(),
+                 truckNo: $('#TxtTruckNo').val(),
+                 containerNo: $('#TxtContainerNo').val(),
+                 invoiceQty: parseDecimal($('#TxtInvoiceQty').val()),
+                 recordedQty: parseDecimal($('#TxtRecordedQty').val()),
+                 purType: $('#TxtPurType').val(),
+                 shortage: parseDecimal($('#TxtShortage').val()),
+                 billNo: parseIntOrNull($('#NumBillNo').val()),
+                 billDate: $('#DtBillDate').val(),
+                 billDateChecked: $('#chkBillDate').is(':checked'),
+                 wastage: parseDecimal($('#TxtWastage').val()),
+                 gateDate: $('#DtGateDate').val(),
+                 gateDateChecked: $('#chkGateDate').is(':checked'),
+                 bales: parseIntOrNull($('#TxtBales').val()),
+                 remarks: $('#TxtRemarks').val(),
+                 MRNDate: $('#MRNDate').val(),
+                 DeductAmount: $('#NumDeductAmount').val(),
+                 Narration: $('#TxtNarration').val(),
+                 ACTION: vNo > 0 ? "UPDATE" : "INSERT",
+             };
+             debugger
+             // Step 3: Collect Table Data
+             let preIncomingData = [];
+             let combinedItems = {};
+
+             $('#tblPreIncomming tbody tr').each(function (index) {
+                 const $row = $(this);
+
+                 // Store the row data in sequence (with RowIndex as Rid)
+                 const rowData = {
+                     RowIndex: index + 1,  // To keep the sequence starting from 1
+                     QC_CODE: $row.find('td:eq(1)').text().trim(),
+                     QCP_CODE: $row.find('td:eq(2)').text().trim(),
+                     Parameter: $row.find('td:eq(3)').text().trim(),
+                     Unit: $row.find('td:eq(4)').text().trim(),
+                     QCP_STD: $row.find('td:eq(5)').text().trim(),
+                     AllowAmt: $row.find('input[name="AllowAmt"]').val(),
+                     DeductAmt: $row.find('input[name="DeductAmt"]').val(),
+                     DeductNarr: $row.find('input[name="DeductNarr"]').val(),
+                     Items: []   // This will be an array of item objects
+                 };
+
+                 // Loop through item inputs and maintain their values
+                 $row.find('input[name^="Item_"]').each(function () {
+                     const inputName = $(this).attr('name');
+                     const value = $(this).val();
+
+                     const itemCodeMatch = inputName.match(/^Item_(.+)$/);
+                     if (itemCodeMatch) {
+                         const itemCode = itemCodeMatch[1];
+                         rowData.Items.push({ [itemCode]: value });
+
+                         // Build combinedItems for each itemCode
+                         if (!combinedItems[itemCode]) {
+                             combinedItems[itemCode] = [];
+                         }
+                         combinedItems[itemCode].push(value);
+                     }
+                 });
+                 preIncomingData.push(rowData);
+             });
+             debugger
+             // Step 4: Final Object to send in the AJAX request
+             let dataToSend = {
+                 Header: formData,
+                 Details: preIncomingData
+             };
+
+             console.log("📦 Data to send:", dataToSend);
+             debugger
+             // Step 5: Send Data to the Server via AJAX
+             $.ajax({
+                 url: '/IncommingQCRM/SaveAllData',
+                 method: 'POST',
+                 contentType: 'application/json',
+                 data: JSON.stringify(dataToSend),
+                 success: function (response) {
+                     alert('✅ Data saved successfully!');
+                 },
+                 error: function (xhr) {
+                     alert('❌ Failed to save data: ' + xhr.responseText);
+                     console.error(xhr.responseText);
+                 }
+             });
+         });
+
+           // ===========================================================
+          // save Button End Block
+
+         });
+
+
+
+         function ddlDocType(callback) {
+               $.ajax({
+                   url: '/IncommingQCRM/GetddlDocType',
+                   type: 'GET',
+                   dataType: 'json',
+                   success: function (data) {
+                       const ddl = $('#ddlDocType');
+                       ddl.empty().append('<option value="">-- Select Doc Type --</option>');
+                       $.each(data, function (index, item) {
+                           ddl.append(`<option value="${item.value}">${item.text}</option>`);
+                       });
+                       if (typeof callback === "function") callback();
+                   },
+                   error: function (xhr) {
+                       console.error("Error loading ddlDocType:", xhr.responseText);
+                   }
+               });
+           }
+         function sendDocType(docType, docName) {
+              $.ajax({
+                  url: '/IncommingQCRM/GetDocNo',
+                  type: 'POST',
+                  data: {
+                      docType: docType,
+                      docName: docName
+                  },
+                  success: function (response)
+                  {
+                      if (response.success) {
+
+                      const vNo = response.nextVNo;
+                      const vType = response.docType;
+
+                      $('#NumDocNo').val(vNo);
+                      ddlGateNo(vNo, vType);
+                      }
+                  },
+                  error: function (xhr) {
+                      console.error("Error:", xhr.responseText);
+                  }
+              });
+            }
+         function ddlGateNo(vNo, vType1, selectedValue = null) {
+               const ddl = $('#ddlGateNo');
+               return $.ajax({
+                   url: '/IncommingQCRM/GetddlMRNNo',
+                   type: 'GET',
+                   dataType: 'json',
+                   data: { VNo: vNo, Vtype: vType1 },
+                   success: function(data) {
+                       if (ddl.hasClass("select2-hidden-accessible")) {
+                           ddl.select2('destroy');
+                       }
+                       ddl.empty().append('<option value="" disabled selected hidden>Select Party</option>');
+                       data.forEach(item => {
+                           ddl.append(new Option(item.text, item.value));
+                       });
+                       ddl.select2({
+                           placeholder: "Select Party",
+                           allowClear: true,
+                           width: '100%',
+                           minimumResultsForSearch: data.length >= 5 ? 0 : Infinity,
+                           language: {
+                               inputTooShort: () => 'Type to search...',
+                               searchInputPlaceholder: "Search Party..."
+                           }
+                       });
+
+                       if (selectedValue) {
+                    setTimeout(() => {
+                        ddl.val(selectedValue).trigger('change');
+                        console.log('MRN dropdown preselected:', selectedValue);
+                    }, 200);
+                }
+
+                       // $('.select2-selection').addClass('form-control');
+                   },
+                   error: function(xhr, status, error) {
+                       console.error("Error loading party list:", xhr.responseText);
+                       toastr.error('Error loading party list: ' + error);
+                   }
+               });
+           }
+         function ddlQCIncharge(callback) {
+            $.ajax({
+                  url: '/IncommingQCRM/GetddlQCIncharge',
+                type: 'GET',
+                dataType: 'json',
+                success: function (data) {
+                      const ddl = $('#ddlQCIncharge');
+                    ddl.empty().append('<option value="">-- Select Doc Type --</option>');
+                    $.each(data, function (index, item) {
+                        ddl.append(`<option value="${item.value}">${item.text}</option>`);
+                    });
+                    if (typeof callback === "function") callback();
+                },
+                error: function (xhr) {
+                      console.error("Error loading ddlQCIncharge:", xhr.responseText);
+                }
+            });
+         }
+         function ddlCheme(callback) {
+            $.ajax({
+                url: '/IncommingQCRM/GetddlChem',
+                type: 'GET',
+                dataType: 'json',
+                success: function (data) {
+                        const ddl = $('#ddlChem');
+                    ddl.empty().append('<option value="">-- Select Doc Type --</option>');
+                    $.each(data, function (index, item) {
+                        ddl.append(`<option value="${item.value}">${item.text}</option>`);
+                    });
+                    if (typeof callback === "function") callback();
+                },
+                error: function (xhr) {
+                        console.error("Error loading ddlChem:", xhr.responseText);
+                }
+            });
+          }
+         function ddlItemName(callback) {
+              $.ajax({
+                      url: '/IncommingQCRM/GetddlItemName',
+                  type: 'GET',
+                  dataType: 'json',
+                  success: function (data) {
+                        const ddl = $('#ddlItemName');
+                      ddl.empty().append('<option value="">-- Select Doc Type --</option>');
+                      $.each(data, function (index, item) {
+                          ddl.append(`<option value="${item.value}">${item.text}</option>`);
+                      });
+                      if (typeof callback === "function") callback();
+                  },
+                  error: function (xhr) {
+                              console.error("Error loading ddlItemName:", xhr.responseText);
+                  }
+              });
+         }
+
+
+        function GetalldatafetchGatonchange(response) {
+              console.log('MRN Onchange', response);
+
+        const data = response.header;
+
+        console.log('MRN header', data);
+
+        const formatDate = (dateStr) => {
+
+            if (!dateStr) return "";
+
+            const parts = dateStr.split('/');
+
+            if (parts.length !== 3) return "";
+
+            return `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
+        };
+
+        // Header Data
+
+        $('#TxtPartyName')
+            .val(data.partyName || '')
+            .attr('readonly', 'readonly')
+            .css('background-color', '#CCC');
+
+        $('#TxtTruckNo')
+               .val(data.trucK_NO || '')
+            .attr('readonly', 'readonly')
+            .css('background-color', '#CCC');
+
+        $('#NumBillNo')
+            .val(data.bilL_NO || '')
+            .attr('readonly', 'readonly')
+            .css('background-color', '#CCC');
+
+        $('#MRNDate')
+            .val(data.MRN_DATE || '')
+            .attr('readonly', 'readonly')
+            .css('background-color', '#CCC');
+
+        $('#TxtInvoiceQty')
+            .val(data.invoiceQty || 0)
+            .attr('readonly', 'readonly')
+            .css('background-color', '#CCC');
+
+        $('#TxtRecordedQty')
+            .val(data.receivedQty || 0)
+            .attr('readonly', 'readonly')
+            .css('background-color', '#CCC');
+
+        $('#TxtContainerNo')
+            .val(data.containeR_NO || '')
+            .attr('readonly', 'readonly')
+            .css('background-color', '#CCC');
+
+        $('#TxtBales')
+            .val(data.bales || 0)
+            .attr('readonly', 'readonly')
+            .css('background-color', '#CCC');
+
+        $('#TxtShortage')
+            .val(data.shortageQty || 0)
+            .attr('readonly', 'readonly')
+            .css('background-color', '#CCC');
+
+        $('#DtBillDate')
+            .val(formatDate(data.bilL_DATE))
+            .css({
+                'background-color': '#CCC',
+                'pointer-events': 'none'
+            });
+
+        // Item Grid
+
+        $('#itemTable tbody').empty();
+
+
+        $.each(response.items, function (index, item) {
+
+            $('#itemTable tbody').append(`
+                <tr class="text-left">
+                    <td>${item.iteM_CODE}</td>
+                    <td>${item.iteM_NAME}</td>
+                    <td>
+                    <button type="button" class="act-btn add btnQCParameter" title="Add Parameter"><i class="fa fa-plus"></i></button>
+                    <button type="button" class="act-btn view btnQCView"  title="View"><i class="fa fa-eye"></i></button>
+                    <button class="act-btn delete" title="Delete" style="cursor:pointer;" onclick="$(this).closest('tr').remove();">
+                        <i class="fa fa-trash"></i></button>
+                    </td>
+                </tr>
+            `);
+        });
+    }
+
+        function LoadQCParameterGrid(response) {
+
+        if (!response.success) {
+            toastr.error('No data found');
+            return;
+        }
+
+        let tbody = $('#tblQCParameter tbody');
+        tbody.empty();
+
+        $.each(response.data, function (i, item) {
+
+            tbody.append(`
+                <tr>
+                    <td>
+                        <input type="text" class="form-control"
+                               value="${item.Parameter || ''}">
+                    </td>
+                    <td>
+                        <input type="text" class="form-control"
+                               value="${item.Unit || ''}">
+                    </td>
+                    <td>
+                        <input type="text" class="form-control"
+                               value="${item.QCP_STD || ''}">
+                    </td>
+                    <td>
+                        <input type="text" class="form-control">
+                    </td>
+                </tr>
+            `);
+
+        });
+    }
+
+    //      function GetalldatafetchGatonchange(response) {
+    //            if (!response || response.length === 0) return;
+
+    //            const data = response[0];
+    //            console.log('MRN Onchange', data)
+
+    //            // Format date function (optional reuse)
+    //            const formatDate = (dateStr) => {
+    //                if (!dateStr) return "";
+    //                const parts = dateStr.split('/');
+    //                if (parts.length !== 3) return "";
+    //                return `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
+    //            };
+    //             // $('#DtGateDate').val(formatDate(data.v_DATE)).prop('readonly', true);
+    //             // $('#TxtPartyName').val(data.partyName || '').prop('readonly', true);
+    //             // $('#TxtTruckNo').val(data.trucK_NO || '').prop('readonly', true);
+    //             // $('#NumBillNo').val(data.bilL_NO || '').prop('readonly', true);
+    //             // $('#DtBillDate').val(formatDate(data.bilL_DATE)).prop('readonly', true);
+    //             // $('#TxtInvoiceQty').val(data.qty || '').prop('readonly', true);
+    //             // $('#TxtRecordedQty').val(data.qty || '').prop('readonly', true);
+
+
+    //             $('#DtDate').prop('disabled', true).css('background-color', '#CCC');
+    //             $('#DtBillDate')
+    // .val(formatDate(data.bilL_DATE))
+    // .attr('readonly', 'readonly')
+    // .css({
+    //     'background-color': '#CCC',
+    //     'pointer-events': 'none'
+    // });
+    //             $('#TxtPartyName').val(data.partyName || '');
+    //             $('#TxtPartyName').attr('readonly', 'readonly');
+    //             $('#TxtTruckNo').val(data.trucK_NO || '');
+    //             $('#TxtTruckNo').attr('readonly', 'readonly');
+    //             $('#NumBillNo').val(data.bilL_NO || '');
+    //             $('#NumBillNo').attr('readonly', 'readonly');
+    //             $('#TxtInvoiceQty').val(data.qty || '');
+    //             $('#TxtInvoiceQty').attr('readonly', 'readonly');
+    //             $('#TxtRecordedQty').val(data.qty || '');
+    //             $('#TxtRecordedQty').attr('readonly', 'readonly');
+    //             $('#TxtShortage').val('0');
+    //             $('#TxtWastage').val('0');
+    //             $('#TxtTransport').val('');
+    //             $('#TxtContainerNo').val('');
+
+    //            // ✅ Populate itemTable
+    //            const itemCode = data.iteM_CODE || '';
+    //            const itemName = data.iteM_NAME || '';
+
+    //            $('#itemTable thead tr').empty();
+    //            $('#itemTable tbody').empty();
+    //            // Add table row
+    //            $('#itemTable tbody').append(`
+    //                <tr class="text-left">
+    //                    <td>${itemCode}</td>
+    //                    <td>${itemName}</td>
+    //                </tr>
+    //            `);
+    //      }
+
+          function GetallDataPreIncommingQCRM(response) {
+             const Headerdata = response.header;
+             const Itemdata = response.items;
+
+             console.log('Headerdata',Headerdata)
+             console.log('Itemdata',Itemdata)
+
+             // --- 1. Fill Header fields
+             if (Headerdata && Headerdata.length > 0) {
+                 const header = Headerdata[0];
+
+                 ddlDocType(() => {
+                     $('#ddlDocType').val(header.V_TYPE);
+                 });
+                 $('#NumDocNo').val(header.DOC_ID);
+
+                 ddlQCIncharge(() => {
+                     $('#ddlQCIncharge').val(header.QC_INCHARGE);
+                 });
+                 ddlCheme(() => {
+                     $('#ddlChem').val(header.CHEMIST);
+                 });
+                 ddlItemName(() => {
+                     $('#ddlItemName').val(header.ITEM_CODE);
+                 });
+                  if (header.MRN_TYPE && header.MRN_NO) {
+                    ddlGateNo(header.MRN_NO, header.MRN_TYPE, header.MRN_NO);
+                  }
+                  else
+                  {
+                    ddlGateNo('', header.V_TYPE);
+                  }
+                 $('#MRNDate').val(convertToDateInputFormat(header.MRN_DATE));
+                 $('#DtDate').val(convertToDateInputFormat(header.V_DATE));
+                 $('#TxtTransport').val(header.TRANSPORT);
+                 $('#TxtTruckNo').val(header.TRUCK_NO);
+                 $('#TxtContainerNo').val(header.CONTAINER_NO);
+                 $('#TxtInvoiceQty').val(header.INV_QTY);
+                 $('#TxtRecordedQty').val(header.RECD_QTY);
+                 $('#TxtPurType').val(header.PUR_TYPE);
+                 $('#TxtShortage').val(header.SHORT_QTY);
+                 $('#NumBillNo').val(header.BILL_NO);
+                 $('#DtBillDate').val(convertToDateInputFormat(header.BILL_DATE));
+                 $('#TxtWastage').val(header.WASTE_WGT);
+                 $('#NumDeductAmount').val(header.DEDUCT_AMT);
+                 $('#TxtNarration').val(header.DEDUCT_NARR);
+                 $('#TxtRemarks').val(header.REMARKS);
+             }
+
+             // --- 2. Build Item Table
+             if (Itemdata && Itemdata.length > 0) {
+                 const tableHeader = document.getElementById("tblPreIncommingHeader");
+                 const tableBody = document.getElementById("tblPreIncommingBody");
+                 tableHeader.innerHTML = '';
+                 tableBody.innerHTML = '';
+
+                 const columns = Object.keys(Itemdata[0]);
+
+                 let itemCodes = [];
+                 let columnDisplayNames = [];
+                 let itemMappings = [];
+
+                     columns.forEach(col => {
+                 const parts = col.split('_');
+                 if (parts.length >= 3) {
+                     const rn = parts.pop();
+                     const itemCode = parts.pop();
+                     const itemName = parts.join('_') + '_' + itemCode;
+
+                     columnDisplayNames.push(col);
+                     itemCodes.push(itemCode);
+                     itemMappings.push({ itemName, itemCode });
+                 } else {
+                     columnDisplayNames.push(col); // non-item columns
+                 }
+             });
+
+
+                 // --- 3. Build Item Code/Name Table
+                 $('#itemTable thead tr').empty();
+                 $('#itemTable tbody').empty();
+
+                 $('#itemTable thead tr').append(`
+                     <th>Item Code</th>
+                     <th>Item Name</th>
+                 `);
+
+                 itemMappings.forEach(item => {
+                     $('#itemTable tbody').append(`
+                         <tr class="text-left">
+                             <td>${item.itemCode}</td>
+                             <td>${item.itemName}</td>
+                         </tr>
+                     `);
+                 });
+
+                 // --- 4. Build dynamic table headers
+                 columnDisplayNames.forEach(displayName => {
+                     const th = document.createElement("th");
+                     th.textContent = displayName;
+                     tableHeader.appendChild(th);
+                 });
+
+                 // --- 5. Build dynamic table body
+                 Itemdata.forEach(row => {
+                     const tr = document.createElement("tr");
+                     columns.forEach((col, index) => {
+                         const td = document.createElement("td");
+
+                         if (index >= 5) {
+                             // Editable input for dynamic columns
+                             const input = document.createElement("input");
+                             input.type = "text";
+                             input.value = row[col] !== null && row[col] !== undefined ? row[col] : '';
+                             input.className = "form-control";
+                             input.dataset.col = col;
+                             td.appendChild(input);
+                         } else {
+                             // Static display for fixed columns
+                             td.textContent = row[col] !== null && row[col] !== undefined ? row[col] : '';
+                         }
+
+                         tr.appendChild(td);
+                     });
+                     tableBody.appendChild(tr);
+                 });
+             }
+         }
+
+      function convertToDateInputFormat(dateStr) {
+        if (!dateStr) return '';
+
+        // Check if date is in dd/MM/yyyy format
+        if (dateStr.includes('/')) {
+            const [day, month, year] = dateStr.split('/');
+            return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+        }
+        // Handle ISO format: 2025-08-16T00:00:00
+        const date = new Date(dateStr);
+        if (isNaN(date)) return '';
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+</script>
+
+
+<script>
+    document.querySelectorAll("tr").forEach((row, index) => {
+        let typeCell = row.querySelector(".readonly-cell");
+        if (typeCell) {
+            if (index === 0) {
+                typeCell.style.display = "";
+            } else {
+                typeCell.style.display = "none";
+            }
+        }
+    });
+</script>
+
